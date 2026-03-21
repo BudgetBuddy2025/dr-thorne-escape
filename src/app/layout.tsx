@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { AuthProvider } from "@/context/AuthContext";
+import AuthShell from "@/components/AuthShell";
 
 export const metadata: Metadata = {
   title: "Dr. Thorne: Sector 7",
@@ -33,9 +35,16 @@ export default function RootLayout({
       <head>
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta
+          name="apple-mobile-web-app-status-bar-style"
+          content="black-translucent"
+        />
       </head>
-      <body className="scanlines crt-flicker">{children}</body>
+      <body className="scanlines crt-flicker">
+        <AuthProvider>
+          <AuthShell>{children}</AuthShell>
+        </AuthProvider>
+      </body>
     </html>
   );
 }

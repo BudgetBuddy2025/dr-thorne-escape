@@ -116,3 +116,48 @@ body {
 .message-appear {
   animation: typewriter 0.2s ease-in;
 }
+
+@keyframes title-glitch {
+  0%, 85%, 100% {
+    text-shadow: none;
+    transform: translate(0);
+    opacity: 1;
+  }
+  86% {
+    text-shadow: -3px 0 #ff0000, 3px 0 #00ffff;
+    transform: translate(2px, 0);
+    opacity: 0.9;
+  }
+  88% {
+    text-shadow: 3px 0 #ff0000, -3px 0 #00ffff;
+    transform: translate(-2px, 0);
+    opacity: 1;
+  }
+  90% {
+    text-shadow: none;
+    transform: translate(0);
+  }
+  92% {
+    text-shadow: -2px 0 #ff4444, 2px 0 #44ffff;
+    transform: translate(1px, -1px);
+    opacity: 0.85;
+  }
+  94% {
+    text-shadow: none;
+    transform: translate(0);
+    opacity: 1;
+  }
+}
+
+.title-glitch {
+  animation: title-glitch 4s infinite;
+}
+
+@keyframes card-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 12px 2px var(--card-glow, #ff444420); }
+}
+
+.card-glow {
+  animation: card-pulse 3s ease-in-out infinite;
+}
