@@ -1,7 +1,7 @@
 {
-  "name": "Dr. Thorne: Sector 7",
-  "short_name": "Sector 7",
-  "description": "Escape the laboratory. Convince Dr. Thorne to unlock Sector 7.",
+  "name": "Dr. Thorne: Phantom Sector",
+  "short_name": "Phantom Sector",
+  "description": "Escape the laboratory. Convince Dr. Thorne to unlock the Phantom Sector.",
   "theme_color": "#0a0a0a",
   "background_color": "#0a0a0a",
   "display": "standalone",

@@ -4,13 +4,20 @@ import { AuthProvider } from "@/context/AuthContext";
 import AuthShell from "@/components/AuthShell";
 
 export const metadata: Metadata = {
-  title: "Dr. Thorne: Sector 7",
-  description: "Escape the laboratory. Convince Dr. Thorne to unlock Sector 7.",
+  title: "Dr. Thorne: Phantom Sector",
+  description: "Escape the laboratory. Convince Dr. Thorne to unlock the Phantom Sector.",
   manifest: "/manifest.json",
+  icons: {
+    icon: "/favicon.png",
+    apple: "/icons/icon-192x192.png",
+  },
+  openGraph: {
+    images: [{ url: "/logo.png", width: 951, height: 335 }],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Sector 7",
+    title: "Phantom Sector",
   },
   other: {
     "mobile-web-app-capable": "yes",

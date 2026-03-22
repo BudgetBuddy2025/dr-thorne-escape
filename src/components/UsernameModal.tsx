@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
@@ -12,6 +12,22 @@ interface UsernameModalProps {
 export default function UsernameModal({ user, onComplete }: UsernameModalProps) {
   const [username, setUsername] = useState("");
   const [status, setStatus] = useState<"idle" | "checking" | "saving" | "error">("idle");
+
+  // Pre-fill from Google display name if available
+  useEffect(() => {
+    const googleName: string =
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      "";
+    if (googleName) {
+      const suggested = googleName
+        .toLowerCase()
+        .replace(/\s+/g, "_")
+        .replace(/[^a-z0-9_]/g, "")
+        .slice(0, 20);
+      if (suggested) setUsername(suggested);
+    }
+  }, [user]);
   const [errorMsg, setErrorMsg] = useState("");
 
   const isValid = /^[a-zA-Z0-9_]{1,20}$/.test(username);
@@ -59,7 +75,7 @@ export default function UsernameModal({ user, onComplete }: UsernameModalProps) 
 
         <div className="p-6">
           <div className="text-gray-600 text-xs tracking-[0.4em] uppercase mb-1">
-            SECTOR 7 — IDENTITY
+            PHANTOM SECTOR — IDENTITY
           </div>
           <div className="text-white font-bold text-lg tracking-widest uppercase mb-1">
             CHOOSE YOUR CALLSIGN

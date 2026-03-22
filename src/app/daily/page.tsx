@@ -9,6 +9,7 @@ import {
 } from "@/lib/dailyChallenge";
 import { NPCS } from "@/lib/npcs";
 import { getDict } from "@/lib/i18n";
+import { useAuth } from "@/context/AuthContext";
 
 interface LeaderboardEntry {
   name: string;
@@ -26,6 +27,7 @@ interface PlayedEntry {
 
 export default function DailyPage() {
   const router = useRouter();
+  const { isAdmin } = useAuth();
   const [language, setLanguage] = useState("en");
   const [countdown, setCountdown] = useState("00:00:00");
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
@@ -42,11 +44,13 @@ export default function DailyPage() {
       (navigator.language || navigator.languages?.[0]) ?? "en";
     setLanguage(detected);
 
-    // Check localStorage for already-played state
-    try {
-      const stored = localStorage.getItem(`played-${seed}`);
-      if (stored) setAlreadyPlayed(JSON.parse(stored));
-    } catch {}
+    // Check localStorage for already-played state (admins always get the play button)
+    if (!isAdmin) {
+      try {
+        const stored = localStorage.getItem(`played-${seed}`);
+        if (stored) setAlreadyPlayed(JSON.parse(stored));
+      } catch {}
+    }
 
     // Countdown timer
     setCountdown(getTimeUntilMidnightUTC());

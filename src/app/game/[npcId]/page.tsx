@@ -318,7 +318,7 @@ export default function GamePage() {
         ? t.securityLockdown
         : t.finalLocked;
     const transcript =
-      `=== ${npcDisplayName}: SECTOR 7 — TRANSCRIPT ===\n` +
+      `=== ${npcDisplayName}: PHANTOM SECTOR — TRANSCRIPT ===\n` +
       `Date: ${new Date().toISOString()}\n` +
       `${finalState}\n` +
       `Suspicion: ${gameState.suspicion_level}/100 | NPC Mood: ${gameState.npc_mood}/100\n` +
@@ -541,7 +541,7 @@ export default function GamePage() {
                   className="font-bold text-sm tracking-widest uppercase"
                   style={{ color: npcColor }}
                 >
-                  {npc.name}: SECTOR 7
+                  {npc.name}: PHANTOM SECTOR
                 </div>
                 {isDaily && (
                   <span className="text-yellow-400 border border-yellow-700 text-xs px-1.5 py-0.5 tracking-widest">

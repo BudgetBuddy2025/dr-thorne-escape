@@ -6,6 +6,80 @@ import { NPCS, type NPC } from "@/lib/npcs";
 import { getDict, getLangName } from "@/lib/i18n";
 import { getDailyNpc, getDailySeed, getTimeUntilMidnightUTC } from "@/lib/dailyChallenge";
 import { useAuth } from "@/context/AuthContext";
+import { supabase } from "@/lib/supabase";
+import CRTIntro from "@/components/CRTIntro";
+import BackstoryScreen from "@/components/BackstoryScreen";
+
+function InstallBanner() {
+  const [deferredPrompt, setDeferredPrompt] = useState<Event & { prompt: () => void; userChoice: Promise<{ outcome: string }> } | null>(null);
+  const [showIOSHint, setShowIOSHint] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia("(display-mode: standalone)").matches) return;
+
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+    if (isIOS && isSafari) {
+      setShowIOSHint(true);
+      return;
+    }
+
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as typeof deferredPrompt);
+    };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
+
+  if (dismissed || (!deferredPrompt && !showIOSHint)) return null;
+
+  const handleInstall = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    setDeferredPrompt(null);
+    setDismissed(true);
+  };
+
+  return (
+    <div className="fixed bottom-0 left-0 right-0 z-20 border-t border-gray-800 bg-[#0d0d0d] px-4 py-3 flex items-center justify-between gap-3">
+      <div>
+        <div className="text-xs text-gray-300 tracking-widest font-bold uppercase">
+          Download the App
+        </div>
+        {showIOSHint ? (
+          <div className="text-gray-600 text-xs mt-0.5">
+            Tap <span className="text-gray-400">Share</span> →{" "}
+            <span className="text-gray-400">Add to Home Screen</span>
+          </div>
+        ) : (
+          <div className="text-gray-600 text-xs mt-0.5">
+            Install for offline play
+          </div>
+        )}
+      </div>
+      <div className="flex items-center gap-2 flex-none">
+        {!showIOSHint && (
+          <button
+            onClick={handleInstall}
+            className="px-3 py-1.5 border border-red-800 text-red-400 text-xs font-bold tracking-widest uppercase hover:bg-red-900/20 transition-all"
+          >
+            INSTALL
+          </button>
+        )}
+        <button
+          onClick={() => setDismissed(true)}
+          className="text-gray-600 hover:text-gray-400 text-xs px-2 py-1"
+          aria-label="Dismiss"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+  );
+}
 
 const DIFFICULTY_STYLE: Record<string, string> = {
   MEDIUM: "text-yellow-400 border-yellow-700",
@@ -41,7 +115,28 @@ export default function LandingPage() {
   const [countdown, setCountdown] = useState("00:00:00");
   const [topScore, setTopScore] = useState<TopScore | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const { user, profile, signOut, isLoading: authLoading, openAuthModal } = useAuth();
+  const { user, profile, signOut, isLoading: authLoading, openAuthModal, isAdmin } = useAuth();
+  const [sessionChecked, setSessionChecked] = useState(false);
+
+  const [showCRT, setShowCRT] = useState(false);
+  const [showBackstory, setShowBackstory] = useState(false);
+  const [showLanding, setShowLanding] = useState(false);
+
+  // Determine intro state from localStorage
+  useEffect(() => {
+    const seen = localStorage.getItem("phantom-intro-seen");
+    if (seen) {
+      setShowLanding(true);
+    } else {
+      setShowCRT(true);
+    }
+  }, []);
+
+  // Soft session check: resolve immediately from Supabase client cache
+  // so the auth bar never flashes LOGIN for a returning user
+  useEffect(() => {
+    supabase.auth.getSession().finally(() => setSessionChecked(true));
+  }, []);
 
   const dailyNpcId = getDailyNpc();
   const dailyNpc = NPCS.find((n) => n.id === dailyNpcId)!;
@@ -81,6 +176,31 @@ export default function LandingPage() {
 
   const authLabel = profile?.username ?? user?.email?.split("@")[0] ?? "";
 
+  if (showCRT) {
+    return (
+      <CRTIntro
+        onComplete={() => {
+          localStorage.setItem("phantom-intro-seen", "1");
+          setShowCRT(false);
+          setShowBackstory(true);
+        }}
+      />
+    );
+  }
+
+  if (showBackstory) {
+    return (
+      <BackstoryScreen
+        onComplete={() => {
+          setShowBackstory(false);
+          setShowLanding(true);
+        }}
+      />
+    );
+  }
+
+  if (!showLanding) return null;
+
   return (
     <main
       dir={isRTL ? "rtl" : "ltr"}
@@ -88,7 +208,7 @@ export default function LandingPage() {
     >
       {/* Auth bar — top right */}
       <div className="fixed top-3 right-4 flex items-center gap-3 z-10">
-        {authLoading ? (
+        {!sessionChecked || authLoading ? (
           <div className="w-16 h-3 bg-gray-800 pulse-bar rounded-sm" />
         ) : user ? (
           <>
@@ -114,13 +234,16 @@ export default function LandingPage() {
 
       {/* Title block */}
       <div className="text-center mb-2">
-        <div className="text-gray-600 text-xs tracking-[0.4em] uppercase mb-4">
+        <div className="text-gray-600 text-xs tracking-[0.4em] uppercase mb-6">
           CLASSIFIED — LEVEL 5 CLEARANCE REQUIRED
         </div>
-        <h1 className="title-glitch text-6xl md:text-8xl font-bold tracking-widest text-white uppercase select-none">
-          SECTOR 7
-        </h1>
-        <p className="mt-4 text-gray-500 text-sm md:text-base tracking-wider">
+        <img
+          src="/logo.png"
+          alt="Dr. Thorne: Phantom Sector"
+          className="title-glitch mx-auto select-none w-[320px] sm:w-[480px] md:w-[600px] max-w-full"
+          draggable={false}
+        />
+        <p className="mt-6 text-gray-500 text-sm md:text-base tracking-wider">
           {t.tagline}
         </p>
       </div>
@@ -200,7 +323,7 @@ export default function LandingPage() {
         {NPCS.map((npc) => (
           <NPCCard
             key={npc.id}
-            npc={npc}
+            npc={{ ...npc, locked: npc.locked && !isAdmin }}
             t={t}
             onPlay={() => router.push(`/game/${npc.id}`)}
           />
@@ -209,8 +332,10 @@ export default function LandingPage() {
 
       {/* Footer */}
       <div className="mt-12 text-gray-700 text-xs tracking-widest text-center">
-        SECTOR 7 RESEARCH DIVISION &nbsp;·&nbsp; CLEARANCE REQUIRED
+        PHANTOM SECTOR RESEARCH DIVISION &nbsp;·&nbsp; CLEARANCE REQUIRED
       </div>
+
+      <InstallBanner />
     </main>
   );
 }
