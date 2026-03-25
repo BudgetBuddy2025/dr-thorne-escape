@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
 
     const session = await stripe.billingPortal.sessions.create({
       customer: data.stripe_customer_id,
-      return_url: "https://dr-thorne-escape.vercel.app",
+      return_url: "https://phantomsector.com",
     });
 
     return NextResponse.json({ url: session.url });

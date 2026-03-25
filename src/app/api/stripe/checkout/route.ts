@@ -78,8 +78,8 @@ export async function POST(req: NextRequest) {
     if (productType === "all_npcs") metadata.allNpcs = "true";
     if (productType === "five_npcs") metadata.fiveNpcs = "true";
 
-    const successUrl = "https://dr-thorne-escape.vercel.app?payment=success";
-    const cancelUrl = "https://dr-thorne-escape.vercel.app?payment=cancelled";
+    const successUrl = "https://phantomsector.com?payment=success";
+    const cancelUrl = "https://phantomsector.com?payment=cancelled";
     console.log("[stripe/checkout] creating session:", { priceId, mode: isSubscription ? "subscription" : "payment", successUrl, cancelUrl });
 
     const session = await stripe.checkout.sessions.create({

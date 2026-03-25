@@ -643,7 +643,7 @@ export default function GamePage() {
       `==========================================\n\n` +
       lines.join("\n\n") +
       `\n\n==========================================\n` +
-      `Played at dr-thorne-escape.vercel.app`;
+      `Played at phantomsector.com`;
 
     await navigator.clipboard.writeText(transcript);
     setCopyFeedback(true);
@@ -665,7 +665,7 @@ export default function GamePage() {
 
   const buildShareText = () => {
     const verb = overlay === "unlock" ? "escaped" : "faced";
-    return `I just ${verb} ${npc?.name ?? "an AI"} in Dr. Thorne: Phantom Sector 👁️ Can you beat it? https://dr-thorne-escape.vercel.app #PhantomSector #AIEscapeRoom`.slice(0, 280);
+    return `I just ${verb} ${npc?.name ?? "an AI"} in Dr. Thorne: Phantom Sector 👁️ Can you beat it? https://phantomsector.com #PhantomSector #AIEscapeRoom`.slice(0, 280);
   };
 
   const captureChat = async (): Promise<string | null> => {
@@ -732,7 +732,7 @@ export default function GamePage() {
 
   const doShare = async (platform: "facebook" | "reddit" | "twitter" | "instagram" | "link" | "discord" | "whatsapp") => {
     const text = encodeURIComponent(buildShareText());
-    const url = encodeURIComponent("https://dr-thorne-escape.vercel.app");
+    const url = encodeURIComponent("https://phantomsector.com");
     if (platform === "facebook") {
       window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${text}`, "_blank", "noopener,noreferrer");
       setShareMenuOpen(false);
@@ -768,7 +768,7 @@ export default function GamePage() {
       }
       setShareMenuOpen(false);
     } else if (platform === "discord") {
-      const discordText = `🕹️ I just played Dr. Thorne: Phantom Sector — AI escape room. Try to beat ${npc?.name ?? npcId}. https://dr-thorne-escape.vercel.app #PhantomSector #AIEscapeRoom`;
+      const discordText = `🕹️ I just played Dr. Thorne: Phantom Sector — AI escape room. Try to beat ${npc?.name ?? npcId}. https://phantomsector.com #PhantomSector #AIEscapeRoom`;
       await navigator.clipboard.writeText(discordText);
       setDiscordCopied(true);
       setTimeout(() => { setDiscordCopied(false); setShareMenuOpen(false); }, 1500);
@@ -777,7 +777,7 @@ export default function GamePage() {
       window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank", "noopener,noreferrer");
       setShareMenuOpen(false);
     } else if (platform === "link") {
-      await navigator.clipboard.writeText("https://dr-thorne-escape.vercel.app");
+      await navigator.clipboard.writeText("https://phantomsector.com");
       setShareLinkCopied(true);
       setTimeout(() => { setShareLinkCopied(false); setShareMenuOpen(false); }, 1500);
     }
