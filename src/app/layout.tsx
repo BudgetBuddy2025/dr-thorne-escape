@@ -5,7 +5,7 @@ import AuthShell from "@/components/AuthShell";
 
 export const metadata: Metadata = {
   title: "Dr. Thorne: Phantom Sector",
-  description: "Escape the laboratory. Convince Dr. Thorne to unlock the Phantom Sector.",
+  description: "Dr. Thorne: Phantom Sector — AI psychological escape room",
   manifest: "/manifest.json",
   icons: {
     icon: "/favicon.png",
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Phantom Sector",
+    title: "Dr. Thorne: Phantom Sector",
   },
   other: {
     "mobile-web-app-capable": "yes",

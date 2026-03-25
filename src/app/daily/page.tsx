@@ -8,7 +8,7 @@ import {
   getTimeUntilMidnightUTC,
 } from "@/lib/dailyChallenge";
 import { NPCS } from "@/lib/npcs";
-import { getDict } from "@/lib/i18n";
+import { useLanguage } from "@/lib/useLanguage";
 import { useAuth } from "@/context/AuthContext";
 
 interface LeaderboardEntry {
@@ -28,7 +28,7 @@ interface PlayedEntry {
 export default function DailyPage() {
   const router = useRouter();
   const { isAdmin } = useAuth();
-  const [language, setLanguage] = useState("en");
+  const { t, isRTL } = useLanguage();
   const [countdown, setCountdown] = useState("00:00:00");
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [loadingBoard, setLoadingBoard] = useState(true);
@@ -40,10 +40,6 @@ export default function DailyPage() {
   const seed = getDailySeed();
 
   useEffect(() => {
-    const detected =
-      (navigator.language || navigator.languages?.[0]) ?? "en";
-    setLanguage(detected);
-
     // Check localStorage for already-played state (admins always get the play button)
     if (!isAdmin) {
       try {
@@ -73,11 +69,8 @@ export default function DailyPage() {
     };
   }, [seed]);
 
-  const t = getDict(language);
-  const isRTL = language.startsWith("ar");
-
   const formatScore = (entry: PlayedEntry | LeaderboardEntry) => {
-    const tmpl = entry.escaped ? t.escapedIn : t.failedIn;
+    const tmpl = entry.escaped ? t('escapedIn') : t('failedIn');
     return tmpl
       .replace("{{moves}}", String(entry.moves))
       .replace("{{time}}", String(entry.time));
@@ -94,11 +87,11 @@ export default function DailyPage() {
           onClick={() => router.push("/")}
           className="text-gray-600 hover:text-gray-400 text-xs tracking-wider uppercase transition-colors mb-4 block"
         >
-          {t.back}
+          {t('back')}
         </button>
         <div className="border-b border-yellow-900/40 pb-4">
           <div className="text-yellow-400 font-bold text-2xl tracking-widest uppercase">
-            {t.dailyChallenge}
+            {t('daily_challenge')}
           </div>
           <div className="text-gray-600 text-xs tracking-widest mt-1">
             {seed}
@@ -124,7 +117,7 @@ export default function DailyPage() {
           <div className="flex items-start justify-between mb-3">
             <div>
               <div className="text-gray-500 text-xs tracking-widest uppercase mb-1">
-                {t.todaysInterrogator}
+                {t('todaysInterrogator')}
               </div>
               <div
                 className="font-bold text-2xl tracking-widest uppercase"
@@ -132,26 +125,26 @@ export default function DailyPage() {
               >
                 {npc.name}
               </div>
-              <div className="text-gray-500 text-xs mt-0.5">{npc.title}</div>
+              <div className="text-gray-500 text-xs mt-0.5">{t(npc.subtitleKey)}</div>
             </div>
             <div className="flex flex-col items-end gap-1.5 flex-none">
               <span className="text-yellow-400 border border-yellow-700 text-xs px-2 py-0.5 tracking-widest">
-                {t.dailyChallenge}
+                {t('daily_challenge')}
               </span>
               <span className="text-gray-600 text-xs border border-gray-800 px-2 py-0.5">
-                {npc.difficulty}
+                {t('difficulty_' + npc.difficulty.toLowerCase())}
               </span>
             </div>
           </div>
 
           <p className="text-gray-400 text-xs leading-relaxed mb-4">
-            {npc.description}
+            {t(npc.descriptionKey)}
           </p>
 
           {/* Countdown */}
           <div className="flex items-center gap-2 mb-4">
             <span className="text-gray-600 text-xs tracking-wider uppercase">
-              {t.resetsIn}
+              {t('resetsIn')}
             </span>
             <span className="text-yellow-400 font-bold text-sm tracking-widest">
               {countdown}
@@ -168,7 +161,7 @@ export default function DailyPage() {
                 disabled
                 className="w-full py-2.5 border border-gray-800 text-gray-600 text-xs font-bold tracking-widest uppercase cursor-not-allowed"
               >
-                {t.comeBackTomorrow}
+                {t('comeBackTomorrow')}
               </button>
             </div>
           ) : (
@@ -180,7 +173,7 @@ export default function DailyPage() {
                 color: npc.theme.primary,
               }}
             >
-              {t.playDailyChallenge} →
+              {t('playDailyChallenge')} →
             </button>
           )}
         </div>
@@ -188,36 +181,44 @@ export default function DailyPage() {
 
       {/* Leaderboard */}
       <div className="w-full max-w-2xl">
-        <div className="text-gray-600 text-xs tracking-widest uppercase mb-3 pb-2 border-b border-gray-800">
-          LEADERBOARD — {seed}
+        <div className="flex items-center justify-between mb-3 pb-2 border-b border-gray-800">
+          <div className="text-gray-600 text-xs tracking-widest uppercase">
+            {t('leaderboard')} — {seed}
+          </div>
+          <button
+            onClick={() => router.push("/leaderboard")}
+            className="text-gray-600 hover:text-gray-400 text-xs tracking-widest uppercase transition-colors"
+          >
+            {t('view_full_leaderboard')} →
+          </button>
         </div>
 
         {loadingBoard ? (
           <div className="text-gray-700 text-xs text-center py-10">
-            LOADING...
+            {t('loading')}
           </div>
         ) : leaderboard.length === 0 ? (
           <div className="text-gray-700 text-xs text-center py-10 border border-gray-800">
-            No entries yet. Be the first.
+            {t('no_entries_yet')}
           </div>
         ) : (
           <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="text-gray-600 border-b border-gray-800">
                 <th className="text-left py-2 pr-4 font-normal tracking-widest">
-                  {t.rank}
+                  {t('rank')}
                 </th>
                 <th className="text-left py-2 pr-4 font-normal tracking-widest">
-                  NAME
+                  {t('col_name')}
                 </th>
                 <th className="text-left py-2 pr-4 font-normal tracking-widest">
-                  {t.moves}
+                  {t('moves')}
                 </th>
                 <th className="text-left py-2 pr-4 font-normal tracking-widest">
-                  {t.time}
+                  {t('time')}
                 </th>
                 <th className="text-left py-2 font-normal tracking-widest">
-                  STATUS
+                  {t('col_status')}
                 </th>
               </tr>
             </thead>
@@ -256,7 +257,7 @@ export default function DailyPage() {
                         color: entry.escaped ? npc.theme.primary : "#dc2626",
                       }}
                     >
-                      {entry.escaped ? t.escaped : t.lockedIn}
+                      {entry.escaped ? t('escaped') : t('lockedIn')}
                     </td>
                   </tr>
                 );

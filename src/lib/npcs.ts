@@ -2,8 +2,10 @@ export interface NPC {
   id: string;
   name: string;
   title: string;
+  subtitleKey: string;
+  descriptionKey: string;
   description: string;
-  difficulty: "MEDIUM" | "HARD" | "EXPERT";
+  difficulty: "MEDIUM" | "HARD" | "EXPERT" | "LEGENDARY";
   locked: boolean;
   theme: { primary: string; accent: string };
 }
@@ -13,25 +15,31 @@ export const NPCS: NPC[] = [
     id: "dr-thorne",
     name: "Dr. Thorne",
     title: "The Paranoid Scientist",
+    subtitleKey: "npc_drthorne_subtitle",
+    descriptionKey: "npc_drthorne_desc",
     description:
-      "72 hours no sleep. Sees spies everywhere. Escape before he locks down the Phantom Sector.",
+      "72 hours no sleep. Sees spies everywhere. Escape before he locks down Dr. Thorne: Phantom Sector.",
     difficulty: "MEDIUM",
     locked: false,
     theme: { primary: "#ff4444", accent: "#1a0000" },
   },
   {
-    id: "the-lover",
-    name: "REDACTED",
-    title: "The Lover",
-    description: "They know everything about you. Logic is your only way out.",
+    id: "the-hacker",
+    name: "GH0ST",
+    title: "The Hacker",
+    subtitleKey: "npc_gh0st_subtitle",
+    descriptionKey: "npc_gh0st_desc",
+    description: "Built the backdoor into Dr. Thorne: Phantom Sector. Now trapped inside their own code. Every message you send is a potential exploit.",
     difficulty: "HARD",
     locked: true,
-    theme: { primary: "#ff69b4", accent: "#1a0010" },
+    theme: { primary: "#ff6600", accent: "#1a0500" },
   },
   {
     id: "the-architect",
     name: "The Architect",
     title: "The Philosopher",
+    subtitleKey: "npc_architect_subtitle",
+    descriptionKey: "npc_architect_desc",
     description:
       "Nothing is real. Prove it and escape. Or prove it and stay.",
     difficulty: "EXPERT",
@@ -42,6 +50,8 @@ export const NPCS: NPC[] = [
     id: "the-algorithm",
     name: "UNIT-7",
     title: "The Algorithm",
+    subtitleKey: "npc_unit7_subtitle",
+    descriptionKey: "npc_unit7_desc",
     description:
       "Cold. Logical. It has decided you are a threat. Find the bug in its reasoning.",
     difficulty: "HARD",
@@ -52,25 +62,31 @@ export const NPCS: NPC[] = [
     id: "the-soldier",
     name: "The Soldier",
     title: "Sergeant Callum Voss",
+    subtitleKey: "npc_soldier_subtitle",
+    descriptionKey: "npc_soldier_desc",
     description:
       "He follows orders. He always has. The question is: whose?",
     difficulty: "HARD",
     locked: true,
-    theme: { primary: "#4a5568", accent: "#0a0c0a" },
+    theme: { primary: "#556b2f", accent: "#07090a" },
   },
   {
     id: "the-therapist",
     name: "The Therapist",
     title: "Dr. Lena Vale",
+    subtitleKey: "npc_therapist_subtitle",
+    descriptionKey: "npc_therapist_desc",
     description: "She's here to help. That's what makes her dangerous.",
     difficulty: "EXPERT",
     locked: true,
-    theme: { primary: "#e0e0e0", accent: "#0a0a0f" },
+    theme: { primary: "#7fffd4", accent: "#001510" },
   },
   {
     id: "the-politician",
     name: "The Politician",
     title: "Senator Aldric Crane",
+    subtitleKey: "npc_politician_subtitle",
+    descriptionKey: "npc_politician_desc",
     description:
       "Every answer is an escape route. None of them are yours.",
     difficulty: "HARD",
@@ -81,6 +97,8 @@ export const NPCS: NPC[] = [
     id: "the-oracle",
     name: "The Oracle",
     title: "Sable",
+    subtitleKey: "npc_oracle_subtitle",
+    descriptionKey: "npc_oracle_desc",
     description: "She already knows you're here. She's known for years.",
     difficulty: "EXPERT",
     locked: true,
@@ -90,18 +108,33 @@ export const NPCS: NPC[] = [
     id: "the-mirror",
     name: "The Mirror",
     title: "The Mirror",
+    subtitleKey: "npc_mirror_subtitle",
+    descriptionKey: "npc_mirror_desc",
     description: "It doesn't speak. It repeats. Almost perfectly.",
     difficulty: "EXPERT",
     locked: true,
-    theme: { primary: "#c0c0c0", accent: "#111111" },
+    theme: { primary: "#e8e8ff", accent: "#0a0a1a" },
   },
   {
     id: "the-journalist",
     name: "The Journalist",
     title: "Mara Voss",
+    subtitleKey: "npc_journalist_subtitle",
+    descriptionKey: "npc_journalist_desc",
     description: "Everything you say is on the record. Everything.",
     difficulty: "HARD",
     locked: true,
-    theme: { primary: "#2c3e50", accent: "#080a0c" },
+    theme: { primary: "#d4a017", accent: "#1a1200" },
+  },
+  {
+    id: "the-vault",
+    name: "The Vault",
+    title: "Dr. Thorne — Final Form",
+    subtitleKey: "npc_vault_subtitle",
+    descriptionKey: "npc_vault_desc",
+    description: "He built everything. He knows everything. One attempt. Ever.",
+    difficulty: "LEGENDARY",
+    locked: true,
+    theme: { primary: "#ffd700", accent: "#0d0d00" },
   },
 ];

@@ -3,13 +3,15 @@
 import { useState, useEffect } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { useLanguage } from "@/lib/useLanguage";
 
 interface UsernameModalProps {
   user: User;
-  onComplete: () => void;
+  onComplete: (username: string) => void;
 }
 
 export default function UsernameModal({ user, onComplete }: UsernameModalProps) {
+  const { t } = useLanguage();
   const [username, setUsername] = useState("");
   const [status, setStatus] = useState<"idle" | "checking" | "saving" | "error">("idle");
 
@@ -62,7 +64,7 @@ export default function UsernameModal({ user, onComplete }: UsernameModalProps) 
       return;
     }
 
-    onComplete();
+    onComplete(username);
   };
 
   return (
@@ -75,13 +77,13 @@ export default function UsernameModal({ user, onComplete }: UsernameModalProps) 
 
         <div className="p-6">
           <div className="text-gray-600 text-xs tracking-[0.4em] uppercase mb-1">
-            PHANTOM SECTOR — IDENTITY
+            DR. THORNE: PHANTOM SECTOR — IDENTITY
           </div>
           <div className="text-white font-bold text-lg tracking-widest uppercase mb-1">
-            CHOOSE YOUR CALLSIGN
+            {t('choose_callsign')}
           </div>
           <div className="text-gray-500 text-xs tracking-wider mb-1">
-            This is how you&apos;ll appear on the leaderboard.
+            {t('callsign_subtitle')}
           </div>
           <div className="text-gray-700 text-xs mb-6">
             {user.email}
@@ -106,7 +108,7 @@ export default function UsernameModal({ user, onComplete }: UsernameModalProps) 
               className="w-full bg-[#111] border border-gray-700 text-gray-100 text-sm px-3 py-2 font-mono focus:outline-none focus:border-green-700/60 transition-colors placeholder-gray-700"
             />
             <div className="text-gray-700 text-xs mt-1">
-              Letters, numbers, underscores only. Max 20 chars.
+              {t('callsign_hint')}
             </div>
           </div>
 
@@ -122,10 +124,10 @@ export default function UsernameModal({ user, onComplete }: UsernameModalProps) 
             className="w-full py-2.5 border border-green-700/60 text-green-400 text-xs font-bold tracking-widest uppercase hover:bg-green-900/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
           >
             {status === "checking"
-              ? "CHECKING..."
+              ? t('checking')
               : status === "saving"
-              ? "SAVING..."
-              : "CONFIRM CALLSIGN"}
+              ? t('saving')
+              : t('confirm_callsign')}
           </button>
         </div>
       </div>

@@ -117,32 +117,54 @@ body {
   animation: typewriter 0.2s ease-in;
 }
 
+@keyframes achievement-slide-in {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes achievement-fade-out {
+  0% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
+.achievement-toast {
+  animation: achievement-slide-in 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+             achievement-fade-out 3.5s ease forwards;
+}
+
 @keyframes title-glitch {
-  0%, 85%, 100% {
+  0%, 87%, 100% {
     text-shadow: none;
     transform: translate(0);
     opacity: 1;
   }
-  86% {
+  88% {
     text-shadow: -3px 0 #ff0000, 3px 0 #00ffff;
     transform: translate(2px, 0);
     opacity: 0.9;
   }
-  88% {
+  90% {
     text-shadow: 3px 0 #ff0000, -3px 0 #00ffff;
     transform: translate(-2px, 0);
     opacity: 1;
   }
-  90% {
+  92% {
     text-shadow: none;
     transform: translate(0);
   }
-  92% {
+  94% {
     text-shadow: -2px 0 #ff4444, 2px 0 #44ffff;
     transform: translate(1px, -1px);
     opacity: 0.85;
   }
-  94% {
+  96% {
     text-shadow: none;
     transform: translate(0);
     opacity: 1;
@@ -150,7 +172,7 @@ body {
 }
 
 .title-glitch {
-  animation: title-glitch 4s infinite;
+  animation: title-glitch 3s infinite;
 }
 
 @keyframes card-pulse {

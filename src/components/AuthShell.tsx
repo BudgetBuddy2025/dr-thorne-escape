@@ -10,13 +10,11 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
     isAuthModalOpen,
     closeAuthModal,
     needsUsername,
-    setNeedsUsername,
-    refreshProfile,
+    updateProfileUsername,
   } = useAuth();
 
-  const handleUsernameComplete = async () => {
-    setNeedsUsername(false);
-    await refreshProfile();
+  const handleUsernameComplete = (username: string) => {
+    updateProfileUsername(username);
   };
 
   return (

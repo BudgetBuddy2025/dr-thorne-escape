@@ -1,37 +1,51 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { startBackstoryAmbient, playPageReveal } from "@/lib/audio";
+import { useLanguage } from "@/lib/useLanguage";
 
 const RED = "#dc2626";
-
-const LINES: Array<{ text: string; redacted?: true }> = [
-  { text: "PHANTOM SECTOR was never a prison." },
-  { text: "It was a mirror." },
-  { text: "Dr. Thorne built ten AIs — each one a psychological archetype extracted from real human subjects." },
-  { text: "One that mirrored himself." },
-  { text: "Then the facility sealed itself. Autonomous lockdown. No override." },
-  { text: "████████████████", redacted: true },
-  { text: "You are the only human inside." },
-  { text: "The only exit requires passing through each mind." },
-  { text: "They were designed to keep people in." },
-  { text: "You were not designed to stay." },
-  { text: "You are not meant to be here." },
-];
 
 interface BackstoryScreenProps {
   onComplete: () => void;
 }
 
 export default function BackstoryScreen({ onComplete }: BackstoryScreenProps) {
+  const { t } = useLanguage();
+  const LINES: Array<{ text: string; redacted?: true }> = [
+    { text: t('backstory_p1') },
+    { text: t('backstory_p2') },
+    { text: t('backstory_p3') },
+    { text: t('backstory_p4') },
+    { text: t('backstory_p5') },
+    { text: "████████████████", redacted: true },
+    { text: t('backstory_p7') },
+    { text: t('backstory_p8') },
+    { text: t('backstory_p9') },
+    { text: t('backstory_p10') },
+    { text: t('backstory_p11') },
+  ];
   const [visibleCount, setVisibleCount] = useState(0);
   const [showButton, setShowButton]     = useState(false);
   const cbRef = useRef(onComplete);
   useEffect(() => { cbRef.current = onComplete; });
 
+  const stopAmbientRef = useRef<(() => void) | null>(null);
+
+  // ── Start ambient on mount, clean up on unmount ──
+  useEffect(() => {
+    console.log("BackstoryScreen mounted, starting ambient");
+    stopAmbientRef.current = startBackstoryAmbient();
+    return () => { stopAmbientRef.current?.(); };
+  }, []);
+
   // ── Reveal lines one by one, then surface the button ──
   useEffect(() => {
     if (visibleCount < LINES.length) {
-      const t = setTimeout(() => setVisibleCount(c => c + 1), 600);
+      const t = setTimeout(() => {
+        setVisibleCount(c => c + 1);
+        playPageReveal();
+      }, 600);
       return () => clearTimeout(t);
     }
     const t = setTimeout(() => setShowButton(true), 900);
@@ -159,7 +173,7 @@ export default function BackstoryScreen({ onComplete }: BackstoryScreenProps) {
               e.currentTarget.style.animationPlayState = "running";
             }}
           >
-            [ ENTER PHANTOM SECTOR ]
+            {t('backstory_enter')}
           </button>
         </div>
       </div>

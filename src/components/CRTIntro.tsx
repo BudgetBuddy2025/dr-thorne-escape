@@ -1,15 +1,8 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-
-const LINES = [
-  "PHANTOM SECTOR // BEHAVIORAL CONTAINMENT ONLINE",
-  "SUBJECT DETECTED",
-  "PSYCHOLOGICAL PROFILE: UNKNOWN",
-  "DANGER LEVEL: UNKNOWN",
-  "CLEARANCE LEVEL: NOT DETECTED",
-  "INITIATING CONTAINMENT PROTOCOL...",
-];
+import { playCRTBoot, startPhosphorHum, playTypewriterClick } from "@/lib/audio";
+import { useLanguage } from "@/lib/useLanguage";
 
 const G = "#00ff41";
 
@@ -18,6 +11,15 @@ interface CRTIntroProps {
 }
 
 export default function CRTIntro({ onComplete }: CRTIntroProps) {
+  const { t } = useLanguage();
+  const LINES = [
+    t('crt_line1'),
+    t('crt_line2'),
+    t('crt_line3'),
+    t('crt_line4'),
+    t('crt_line5'),
+    t('crt_line6'),
+  ];
   const [awake, setAwake]               = useState(false);
   const [typing, setTyping]             = useState(false);
   const [done, setDone]                 = useState(false);
@@ -27,12 +29,23 @@ export default function CRTIntro({ onComplete }: CRTIntroProps) {
   const cbRef = useRef(onComplete);
   useEffect(() => { cbRef.current = onComplete; });
 
+  const stopHumRef = useRef<(() => void) | null>(null);
+
   // ── Wake-up: blur 20px/dark → sharp, then start typewriter ──
   useEffect(() => {
-    // rAF ensures initial blurred state is painted before transitioning
     const raf = requestAnimationFrame(() => setAwake(true));
     const t   = setTimeout(() => setTyping(true), 1600);
-    return () => { cancelAnimationFrame(raf); clearTimeout(t); };
+
+    // Audio: boot beep + phosphor hum
+    const bootTimer = setTimeout(() => playCRTBoot(), 200);
+    stopHumRef.current = startPhosphorHum();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+      clearTimeout(bootTimer);
+      stopHumRef.current?.();
+    };
   }, []);
 
   // ── Typewriter ──
@@ -41,7 +54,10 @@ export default function CRTIntro({ onComplete }: CRTIntroProps) {
 
     if (lineIdx >= LINES.length) {
       setDone(true);
-      const t = setTimeout(() => cbRef.current(), 1500);
+      const t = setTimeout(() => {
+        stopHumRef.current?.();
+        cbRef.current();
+      }, 1500);
       return () => clearTimeout(t);
     }
 
@@ -49,7 +65,7 @@ export default function CRTIntro({ onComplete }: CRTIntroProps) {
 
     if (chars < line.length) {
       // Reveal next character
-      const t = setTimeout(() => setChars(c => c + 1), 40);
+      const t = setTimeout(() => { playTypewriterClick(); setChars(c => c + 1); }, 40);
       return () => clearTimeout(t);
     } else {
       // Line done → commit and move to next
@@ -293,7 +309,7 @@ export default function CRTIntro({ onComplete }: CRTIntroProps) {
             e.currentTarget.style.textShadow    = "none";
           }}
         >
-          SKIP &gt;
+          {t('skip')} &gt;
         </button>
       </div>
     </>

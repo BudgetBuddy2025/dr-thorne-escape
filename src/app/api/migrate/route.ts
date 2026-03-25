@@ -4,6 +4,8 @@ import { MIGRATION_SQL } from "@/lib/migrations";
 
 const MIGRATION_SECRET = "dr-thorne-migrate-2026";
 
+const ACHIEVEMENT_TIME_MIGRATION = `ALTER TABLE user_achievements ADD COLUMN IF NOT EXISTS time_seconds INT;`;
+
 export async function GET(req: NextRequest) {
   if (req.headers.get("x-migration-secret") !== MIGRATION_SECRET) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -32,6 +34,7 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     status: "ok",
-    message: "All tables exist. No migration needed.",
+    message: "All tables exist. Run the pending_sql in your Supabase SQL Editor if not done yet.",
+    pending_sql: ACHIEVEMENT_TIME_MIGRATION,
   });
 }
