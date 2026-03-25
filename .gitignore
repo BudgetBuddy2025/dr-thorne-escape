@@ -47,3 +47,8 @@ public/worker-*.js.map
 
 .vercel
 .env*.local
+
+.vercel
+
+# Claude Code
+.claude/
