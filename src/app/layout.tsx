@@ -51,6 +51,25 @@ export default function RootLayout({
         <AuthProvider>
           <AuthShell>{children}</AuthShell>
         </AuthProvider>
+        {/* Link to Sid's other project, in the server-rendered HTML so search engines see it (2026-12-16). */}
+        <footer
+          style={{
+            padding: "28px 16px 22px",
+            textAlign: "center",
+            fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+            fontSize: "11px",
+            letterSpacing: "0.12em",
+            color: "#444",
+          }}
+        >
+          ALSO BY PHANTOM SECTOR:{" "}
+          <a
+            href="https://shadow-ladder.phantomsector.com/"
+            style={{ color: "#666", textDecoration: "underline" }}
+          >
+            Shadow Ladder — Total Battle troop stacking calculator
+          </a>
+        </footer>
       </body>
     </html>
   );
